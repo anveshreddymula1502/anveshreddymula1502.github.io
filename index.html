@@ -733,7 +733,7 @@ html { scroll-padding-top: var(--hdr); }
 #agent .sec-head > div { grid-column: 1 / span 5; }
 #agent .sec-head h2 { white-space: nowrap; }
 #agent .sec-head > p { grid-column: 6 / span 7; font-size: 0.8125rem; line-height: 1.5; max-width: none; }
-#agent .ops-grid { grid-template-columns: minmax(0, 3.6fr) minmax(0, 6fr) minmax(0, 3.2fr); }
+@media (min-width: 1101px) { #agent .ops-grid { grid-template-columns: minmax(0, 3.6fr) minmax(0, 6fr) minmax(0, 3.2fr); } }
 #agent .col-chat .msg { font-size: 0.8125rem; line-height: 1.5; }
 #agent .ops-top { padding-block: 7px; }
 #agent .col-h { padding-bottom: 6px; margin-bottom: 4px; }
@@ -770,7 +770,20 @@ html { scroll-padding-top: var(--hdr); }
   #agent .col-chat .msg { font-size: 0.9375rem; line-height: 1.55; }
   #agent .col-chat .msg.user { font-size: 1rem; }
 }
-@media (max-width: 1100px) { #agent .col-chat { box-shadow: inset 0 0 0 2px var(--ink); } }
+@media (max-width: 1100px) { #agent .col-chat { box-shadow: inset 0 0 0 2px var(--ink); } #agent .col-route { border-top: 1px solid var(--ink); } #agent .col-kb { border-top: 1px solid var(--ink); } }
+@media (max-width: 700px) { #agent .col-kb { border-left: 0; } #agent .ops-top { gap: 4px 10px; } #agent .ops-run { margin-left: 0; } }
+
+/* Phones: one floating next button instead of an arrow at the end of each screen */
+.next-float { display: none; }
+@media (max-width: 860px) {
+  .screen > .next { display: none; }
+  .screen { padding-bottom: 32px; }
+  .next-float { display: inline-flex; align-items: center; gap: 10px; position: fixed; z-index: 7; right: max(12px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); max-width: calc(100vw - 24px); padding-right: 12px; background: var(--paper); border: 1px solid var(--ink); color: var(--ink); text-decoration: none; font-family: var(--font-mono); font-stretch: 87.5%; font-size: 0.625rem; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
+  .next-float .next-ic { width: 40px; height: 40px; border: 0; border-right: 1px solid var(--ink); background: var(--ink); color: var(--paper); }
+  .next-float .next-l { overflow: hidden; text-overflow: ellipsis; }
+  .next-float[hidden] { display: none; }
+}
+@media (max-width: 700px) { .next-float { bottom: calc(62px + env(safe-area-inset-bottom, 0px)); } }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -1484,6 +1497,27 @@ AR2022GAI1&lt;&lt;&lt;2210012&lt;&lt;&lt;&lt;&lt;&lt;&lt;0AGENTS&lt;RAG&lt;MCP20
     a.querySelector('.next-l').textContent = 'Next · ' + name;
     sc.appendChild(a);
   });
+  // Phones: a single floating button that always points at the screen after the one in view.
+  var names = screens.map(function (sc) { var h = sc.querySelector('h2, h3') || sc.querySelector('.label'); return h ? h.textContent.replace(/\s+/g, ' ').trim().replace(/\.$/, '') : 'Next'; });
+  var fl = document.createElement('a');
+  fl.className = 'next-float';
+  fl.innerHTML = '<span class="next-ic" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 2v11M3.5 8.5L8 13l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span><span class="next-l"></span>';
+  document.body.appendChild(fl);
+  var flPending = false;
+  function updateFloat() {
+    flPending = false;
+    var line = (topBar ? topBar.offsetHeight : 0) + 80, idx = 0;
+    screens.forEach(function (sc, i) { if (sc.getBoundingClientRect().top <= line) idx = i; });
+    var nx = screens[idx + 1];
+    if (!nx) { fl.hidden = true; return; }
+    fl.hidden = false;
+    fl.href = '#' + nx.id;
+    fl.setAttribute('aria-label', 'Next: ' + names[idx + 1]);
+    fl.querySelector('.next-l').textContent = 'Next · ' + names[idx + 1];
+  }
+  window.addEventListener('scroll', function () { if (!flPending) { flPending = true; setTimeout(updateFloat, 60); } }, { passive: true });
+  window.addEventListener('resize', updateFloat);
+  updateFloat();
   drawRoutes();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawRoutes);
   var rt;
