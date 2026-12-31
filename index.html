@@ -31,6 +31,8 @@
   --guil-2: #c99a88;
   --uv: none;
   --day: inline;
+  --jwt-h: #f2a58c;
+  --jwt-dim: #9fb0c0;
   --font-head: "Archivo", "Arial Narrow", "Segoe UI", system-ui, sans-serif;
   --font-body: "Archivo", "Segoe UI", system-ui, sans-serif;
   --font-mono: "Martian Mono", ui-monospace, Consolas, monospace;
@@ -40,14 +42,14 @@
   :root:not([data-theme="light"]) {
     --paper: #0c1322; --paper-2: #131c30; --ink: #e3eae5; --muted: #a3b0be; --line: #33415a; --hair: #222d44;
     --oxide: #f2896a; --fluor-op: 1; --seal-ink: rgba(227, 234, 229, 0.2); --seal-ox: rgba(242, 137, 106, 0.32);
-    --guil: #2a3a55; --guil-2: #c8f53a; --uv: inline; --day: none;
+    --guil: #2a3a55; --guil-2: #c8f53a; --uv: inline; --day: none; --jwt-h: #a03a1c; --jwt-dim: #465566;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --paper: #0c1322; --paper-2: #131c30; --ink: #e3eae5; --muted: #a3b0be; --line: #33415a; --hair: #222d44;
   --oxide: #f2896a; --fluor-op: 1; --seal-ink: rgba(227, 234, 229, 0.2); --seal-ox: rgba(242, 137, 106, 0.32);
-  --guil: #2a3a55; --guil-2: #c8f53a; --uv: inline; --day: none;
+  --guil: #2a3a55; --guil-2: #c8f53a; --uv: inline; --day: none; --jwt-h: #a03a1c; --jwt-dim: #465566;
   color-scheme: dark;
 }
 
@@ -785,6 +787,29 @@ html { scroll-padding-top: var(--hdr); }
 }
 @media (max-width: 700px) { .next-float { bottom: calc(62px + env(safe-area-inset-bottom, 0px)); } }
 
+/* Scopes: the slip on the left, the token it issues on the right */
+.access { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 360px); gap: 20px; align-items: stretch; }
+.access .consent { grid-template-columns: minmax(0, 190px) minmax(0, 1fr); }
+.jwt { --jwt-bg: var(--ink); --jwt-fg: var(--paper-2); background: var(--jwt-bg); color: var(--jwt-fg); padding: 16px 18px 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; font-family: var(--font-mono); font-stretch: 87.5%; }
+.jwt-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--jwt-dim); }
+.jwt-l { font-size: 0.5625rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--jwt-dim); margin: 0; }
+.jwt-top .jwt-l { color: var(--jwt-fg); font-weight: 600; }
+.jwt-alg { font-size: 0.5625rem; color: var(--jwt-h); }
+.jwt-enc { font-size: 0.5625rem; line-height: 1.55; word-break: break-all; margin: 0; }
+.j-h { color: var(--jwt-h); }
+.j-p { color: var(--jwt-fg); }
+.j-s { color: var(--jwt-dim); }
+.jwt-dec { display: grid; gap: 4px; padding-top: 8px; border-top: 1px dashed var(--jwt-dim); }
+.jwt-json { margin: 0 0 6px; font-family: var(--font-mono); font-stretch: 87.5%; font-size: 0.625rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--jwt-fg); }
+.jwt-scopes { display: inline; }
+.tk { color: var(--jwt-h); padding: 0 1px; transition: background-color .15s, color .15s; }
+.tk.on { background: var(--jwt-h); color: var(--jwt-bg); }
+.jwt-foot { margin: auto 0 0; padding-top: 8px; border-top: 1px solid var(--jwt-dim); font-size: 0.5625rem; line-height: 1.5; color: var(--jwt-dim); }
+.scope.on { background: color-mix(in srgb, var(--oxide) 9%, transparent); }
+.scope.on code { text-decoration: underline; }
+@media (max-width: 1100px) { .access { grid-template-columns: minmax(0, 1fr); } }
+@media (max-height: 860px) and (min-width: 1101px) { .jwt { gap: 7px; padding-block: 12px 10px; } .jwt-json, .jwt-enc { line-height: 1.42; } }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -1182,6 +1207,7 @@ MAR2022AI9&lt;&lt;&lt;0107013&lt;&lt;&lt;&lt;&lt;&lt;&lt;0AGENTS&lt;RAG&lt;MCP24
         <div><p class="label">Section V · Scopes</p><h2>What you get access to.</h2></div>
         <p>My skills, written the way an OAuth consent screen would list them.</p>
       </div>
+      <div class="access">
       <div class="consent">
         <div class="consent-head">
           <span class="av" aria-hidden="true">MAR</span>
@@ -1197,6 +1223,26 @@ MAR2022AI9&lt;&lt;&lt;0107013&lt;&lt;&lt;&lt;&lt;&lt;&lt;0AGENTS&lt;RAG&lt;MCP24
           <li class="scope"><span class="check" aria-hidden="true">✓</span><div><strong>Ship and operate it</strong><code>ops:deploy</code></div><p>Docker, Kubernetes, GitHub Actions, Azure, AWS and Ansible. Tested with pytest, Testcontainers, Ruff and mypy.</p></li>
           <li class="scope"><span class="check" aria-hidden="true">✓</span><div><strong>Build the front end too</strong><code>app:client</code></div><p>React, TypeScript, Expo and React Native.</p></li>
         </ul>
+      </div>
+        <aside class="jwt" aria-label="Access token issued for these scopes">
+          <div class="jwt-top"><span class="jwt-l">Access token</span><span class="jwt-alg">RS256 · JWT</span></div>
+          <p class="jwt-enc"><span class="j-h">eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6Im1hci0yMDI2In0</span>.<span class="j-p">eyJpc3MiOiJodHRwczovL2FudmVzaHJlZGR5bXVsYTE1MDIuZ2l0aHViLmlvIiwic3ViIjoibXVsYS1hbnZlc2gtcmVkZHkiLCJhdWQiOiJ5b3VyLXRlYW0iLCJyb2xlIjoiR2VuZXJhdGl2ZSBBSSBFbmdpbmVlciIsInNjb3BlIjoiZ2VuYWk6YWdlbnRzIGdlbmFpOnJhZyBtY3A6dG9vbHMgaWFtOmZlZGVyYXRpb24gYmFja2VuZDphcGkgcHJvdG86YXV0b21hdGUgb3BzOmRlcGxveSBhcHA6Y2xpZW50IiwiaWF0IjoxNzk4Njc1MjAwLCJleHAiOm51bGx9</span>.<span class="j-s">CbruYnBZyJOuMwXuOqWdxMtbQCVI-ZRKNR5FRZn6DBgJuu5icFnIk64zBe46pZ3Ey1tAJUj5lEo1HkVFmfoMGA</span></p>
+          <div class="jwt-dec">
+            <p class="jwt-l">Header</p>
+<pre class="jwt-json">{ "alg": "RS256", "typ": "JWT", "kid": "mar-2026" }</pre>
+            <p class="jwt-l">Payload</p>
+<pre class="jwt-json">{
+  "iss": "https://anveshreddymula1502.github.io",
+  "sub": "mula-anvesh-reddy",
+  "aud": "your-team",
+  "role": "Generative AI Engineer",
+  "scope": "<span class="jwt-scopes"><span class="tk" data-s="genai:agents">genai:agents</span> <span class="tk" data-s="genai:rag">genai:rag</span> <span class="tk" data-s="mcp:tools">mcp:tools</span> <span class="tk" data-s="iam:federation">iam:federation</span> <span class="tk" data-s="backend:api">backend:api</span> <span class="tk" data-s="proto:automate">proto:automate</span> <span class="tk" data-s="ops:deploy">ops:deploy</span> <span class="tk" data-s="app:client">app:client</span></span>",
+  "iat": 1798675200,
+  "exp": null
+}</pre>
+          </div>
+          <p class="jwt-foot">Decoded above. A demo token: the header and payload are real base64url, but no private key signs it.</p>
+        </aside>
       </div>
     </div>
   </section>
@@ -1518,6 +1564,23 @@ MAR2022AI9&lt;&lt;&lt;0107013&lt;&lt;&lt;&lt;&lt;&lt;&lt;0AGENTS&lt;RAG&lt;MCP24
   window.addEventListener('scroll', function () { if (!flPending) { flPending = true; setTimeout(updateFloat, 60); } }, { passive: true });
   window.addEventListener('resize', updateFloat);
   updateFloat();
+
+  // Scopes: hovering a scope on the slip highlights it in the token's scope claim, and the other way round.
+  (function () {
+    var rowsByScope = {}, tks = {};
+    Array.prototype.forEach.call(document.querySelectorAll('.scope'), function (row) { var c = row.querySelector('code'); if (c) rowsByScope[c.textContent.trim()] = row; });
+    Array.prototype.forEach.call(document.querySelectorAll('.tk'), function (t) { tks[t.getAttribute('data-s')] = t; });
+    function on(s, v) { if (rowsByScope[s]) rowsByScope[s].classList.toggle('on', v); if (tks[s]) tks[s].classList.toggle('on', v); }
+    Object.keys(rowsByScope).forEach(function (s) {
+      var row = rowsByScope[s];
+      row.addEventListener('mouseenter', function () { on(s, true); });
+      row.addEventListener('mouseleave', function () { on(s, false); });
+    });
+    Object.keys(tks).forEach(function (s) {
+      tks[s].addEventListener('mouseenter', function () { on(s, true); });
+      tks[s].addEventListener('mouseleave', function () { on(s, false); });
+    });
+  })();
   drawRoutes();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawRoutes);
   var rt;
